@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every Motors — амортизатор, пүрш, Moty's тос</title>
+<meta name="description" content="Every Motors — автомашины амортизатор, Moty's тос тосолгооны материал, зөвлөгөө, үнийн мэдээлэл.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;800&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+/* VOICE occasion: a company website, confident and workshop-honest
+   IDEA a parts-counter catalogue: graphite counter, red part tags, steel shelves
+   PICTURE a large drawn coilover shock and an oil bottle on a workshop floor
+   COLOUR graphite band, white/steel shelves, racing red accent
+   TYPE Roboto Condensed 800 + Golos Text
+   LAYOUT title across the top of a graphite band, picture full width beneath; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#16181b,#eef0f2);--soft:light-dark(#5a6068,#a3a9b0);--shelf:light-dark(#eef1f4,#1a1d21);--line:light-dark(#d9dde2,#2b3036);--red:#d71920;--redk:light-dark(#b3141a,#ff4d52);--g:#16181b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:21px;font-weight:600;letter-spacing:0}
+p{margin:0}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);max-width:62ch;margin-top:12px;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font:600 16px "Golos Text",sans-serif}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:#b3141a}
+.btn.ghost{border-color:#ffffff55;color:#fff;background:transparent}
+.btn.ghost:hover{border-color:#fff}
+.btn:focus-visible,a:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* nav */
+header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;border-bottom:1px solid #2b3036}
+.nav{display:flex;align-items:center;gap:20px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 22px "Roboto Condensed",sans-serif;letter-spacing:-.01em;flex:none}
+.logo b{color:var(--red)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.links a{flex:none;text-decoration:none;padding:10px 10px;border-radius:5px;color:#d6dade;font-size:15px}
+.links a:hover{background:#ffffff14;color:#fff}
+.nav .btn{flex:none;min-height:40px;padding:0 16px}
+/* hero */
+.hero{background:var(--g);color:#fff;padding-bottom:0}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero h1{font-size:clamp(40px,5.6vw,68px)}
+.hero h1 span{display:block;color:#c9ced3;font-weight:600;font-size:.55em;letter-spacing:-.01em;margin-top:10px}
+.hero .lead{color:#c9ced3}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2b3036;border:1px solid #2b3036;border-radius:8px;overflow:hidden}
+.facts div{background:#1c1f23;padding:16px}
+.facts b{display:block;font:800 26px "Roboto Condensed",sans-serif;color:#fff}
+.facts small{color:#aab0b6;font-size:14px}
+.scene{position:relative;height:clamp(240px,34vw,420px);margin-top:28px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.pillars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pillar{background:var(--shelf);border-radius:8px;padding:20px}
+.pillar h3{margin-bottom:6px}
+.pillar p{color:var(--soft);font-size:15px}
+.pillar i{display:block;width:34px;height:34px;margin-bottom:12px}
+/* catalogue */
+.shelf{background:var(--shelf)}
+.cat-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1 1 220px;max-width:340px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font:16px "Golos Text",sans-serif;background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:22px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card .ph{height:150px;background:light-dark(#f6f7f9,#16191c);display:grid;place-items:center;position:relative}
+.card .ph svg{height:118px;width:auto}
+.tag{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px}
+.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .k{font-size:13px;color:var(--soft)}
+.card h3{font-size:18px}
+.card .fit{font-size:14px;color:var(--soft)}
+.price{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.price b{font:800 22px "Roboto Condensed",sans-serif;white-space:nowrap}
+.price span{font-size:13px;color:var(--soft);white-space:nowrap}
+.empty{padding:40px;text-align:center;color:var(--soft);grid-column:1/-1}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+/* advice */
+.advice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+details{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+summary{cursor:pointer;list-style:none;padding:18px 20px;display:flex;gap:14px;align-items:center;font:600 18px "Golos Text",sans-serif}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font:800 26px "Roboto Condensed",sans-serif;color:var(--redk)}
+details[open] summary::after{content:"–"}
+summary em{font-style:normal;flex:none;width:40px;height:40px;border-radius:50%;background:var(--shelf);display:grid;place-items:center;font:800 15px "Roboto Condensed",sans-serif;color:var(--redk)}
+details .tx{padding:0 20px 20px 74px;color:var(--soft)}
+details ul{margin:8px 0 0;padding-left:18px}
+details li{margin:4px 0}
+/* projects */
+.proj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.pj{border-top:4px solid var(--red);background:var(--shelf);border-radius:0 0 10px 10px;padding:22px}
+.pj h3{margin-bottom:8px}
+.pj p{color:var(--soft);font-size:15px}
+.pj ul{margin:12px 0 0;padding-left:18px;font-size:15px}
+/* partners + certs */
+.dark{background:var(--g);color:#fff}
+.dark .lead{color:#c1c6cb}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.plist div{border:1px solid #33393f;border-radius:8px;padding:16px;min-height:84px}
+.plist b{display:block;font-size:16px}
+.plist small{color:#aab0b6;font-size:14px}
+.certs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.cert{background:#fff;color:#16181b;border-radius:6px;padding:14px;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;border:6px solid #e7e2d6;box-shadow:0 0 0 1px #c9c2b0 inset}
+.cert b{font:800 15px/1.15 "Roboto Condensed",sans-serif}
+.cert small{font-size:13px;color:#5a6068}
+.seal{width:44px;height:44px;border-radius:50%;background:var(--red);align-self:flex-end;display:grid;place-items:center;color:#fff;font:800 13px "Roboto Condensed",sans-serif}
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.info{display:grid;gap:0;border-top:1px solid var(--line)}
+.info div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.info span{color:var(--soft)}
+.callbox{background:var(--red);color:#fff;border-radius:12px;padding:clamp(22px,3vw,36px)}
+.callbox h3{font:800 clamp(26px,3vw,34px) "Roboto Condensed",sans-serif;letter-spacing:-.02em}
+.callbox p{margin-top:8px;color:#ffe1e2}
+.callbox .num{display:block;font:800 clamp(34px,4.5vw,48px) "Roboto Condensed",sans-serif;margin:18px 0;white-space:nowrap;text-decoration:none}
+.callbox .btn{background:#fff;color:var(--red)}
+/* brands */
+.brands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px}
+.brand{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:150px;padding:18px;border-radius:10px;background:var(--g);color:#fff;text-decoration:none;border:3px solid transparent}
+.brand:hover{border-color:#5a6068}
+.brand[aria-current=true]{border-color:var(--red)}
+.brand b{font:800 30px/1 "Roboto Condensed",sans-serif;letter-spacing:-.01em}
+.brand small{color:#aab0b6;font-size:14px;display:block;margin-top:6px}
+.brand span{font-size:14px;color:#ff8a8e;font-weight:600}
+#bview{display:none;margin-top:28px;background:var(--shelf);border-radius:14px;padding:clamp(18px,3vw,32px)}
+#bview.on{display:block}
+.bhead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:end;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.bhead h3{font:800 clamp(32px,4vw,46px)/1.05 "Roboto Condensed",sans-serif;letter-spacing:-.02em}
+.bhead p{color:var(--soft);margin-top:8px;max-width:62ch}
+.blinks{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.btn.line{border-color:var(--line);color:var(--ink);background:var(--bg)}
+.btn.line:hover{border-color:var(--ink)}
+.muted{font-size:14px;color:var(--soft)}
+.gh{display:flex;align-items:baseline;gap:10px;margin-top:26px}
+.gh h4{margin:0;font:800 24px "Roboto Condensed",sans-serif}
+.gh small{color:var(--soft)}
+.grid.tight{margin-top:14px}
+.ask{border:2px dashed var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;justify-content:center;background:var(--bg)}
+.ask p{color:var(--soft);font-size:15px}
+.stock{font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px;white-space:nowrap;align-self:flex-start}
+.stock.in{background:light-dark(#dcf2e2,#15331e);color:light-dark(#1d6b34,#80d99b)}
+.stock.ord{background:light-dark(#fff0d4,#3a2c10);color:light-dark(#875800,#ffc561)}
+.act{width:100%;min-height:44px;margin-top:10px;border-radius:7px;border:0;cursor:pointer;font:600 15px "Golos Text",sans-serif;background:var(--ink);color:var(--bg)}
+.act.ord{background:var(--red);color:#fff}
+.sel{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:16px "Golos Text",sans-serif;background:var(--bg);color:var(--ink)}
+/* order modal */
+.modal{position:fixed;inset:0;z-index:60;background:#000b;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.mbox{background:var(--bg);color:var(--ink);border-radius:14px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:24px}
+.mtop{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.mtop h3{font:800 26px/1.1 "Roboto Condensed",sans-serif}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.sum{background:var(--shelf);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:15px}
+.sum b{white-space:nowrap}
+.f label{display:block;font-size:14px;font-weight:600;margin-top:14px}
+.f input,.f textarea,.out{width:100%;min-height:44px;margin-top:5px;font:16px "Golos Text",sans-serif;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.f textarea{min-height:76px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:10px}
+.err{color:var(--redk);font-size:14px;margin-top:10px;min-height:1.2em}
+.out{min-height:150px;font-size:15px}
+footer{background:var(--g);color:#aab0b6;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+@media(max-width:900px){.brands{grid-template-columns:repeat(3,minmax(0,1fr))}.bhead{grid-template-columns:minmax(0,1fr)}.blinks{justify-content:flex-start}}
+@media(max-width:600px){.brands{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{min-height:120px}.brand b{font-size:24px}}
+@media(max-width:900px){.hero-top,.about,.two,.contact{grid-template-columns:minmax(0,1fr)}.proj{grid-template-columns:minmax(0,1fr)}.advice{grid-template-columns:minmax(0,1fr)}.nav .btn{display:none}}
+@media(max-width:600px){.facts b{font-size:22px}.pillars,.plist{grid-template-columns:minmax(0,1fr)}.certs{grid-template-columns:repeat(2,minmax(0,1fr))}.info div{grid-template-columns:minmax(0,1fr);gap:2px}details .tx{padding:0 18px 18px}.links a{padding:10px 8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#spring{animation:none!important}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav" aria-label="Үндсэн цэс">
+    <a class="logo" href="#top">EVERY<b>MOTORS</b></a>
+    <div class="links">
+      <a href="#brands">Брэндүүд</a>
+      <a href="#catalog">Бүтээгдэхүүн, үнэ</a>
+      <a href="#about">Бидний тухай</a>
+      <a href="#advice">Зөвлөгөө</a>
+      <a href="#projects">Төслүүд</a>
+      <a href="#partners">Хамтрагчид</a>
+      <a href="#certs">Баталгаа</a>
+      <a href="#contact">Холбоо барих</a>
+    </div>
+    <a class="btn red" href="#contact">Залгах</a>
+  </nav>
+</header>
+
+<section class="band hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <h1>Амортизатор, Moty's тос — нэг дороос<span>Every Motors: явах эд анги, тос тосолгооны материал, мэргэжлийн зөвлөгөө</span></h1>
+        <p class="lead">Таны машинд тохирох амортизатор, хөдөлгүүрийн болон хурдны хайрцгийн тосыг үнийн мэдээлэлтэй нь харж, мэргэжилтнээсээ зөвлөгөө аваарай.</p>
+        <div class="cta"><a class="btn red" href="#catalog">Үнийн мэдээлэл харах</a><a class="btn ghost" href="#advice">Зөвлөгөө унших</a></div>
+      </div>
+      <div class="facts">
+        <div><b>4</b><small>Япон, Солонгосын албан ёсны хамтрагч үйлдвэр</small></div>
+        <div><b>Moty's</b><small>Японы өндөр гүйцэтгэлийн тос</small></div>
+        <div><b>100%</b><small>үйлдвэрээс шууд, жинхэнэ бараа</small></div>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true"><svg id="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax meet"></svg></div>
+  </div>
+</section>
+
+<section class="band" id="brands">
+  <div class="wrap">
+    <h2>Брэндүүд</h2>
+    <p class="lead">Брэнд дээр дарж бэлэн байгаа болон захиалгаар авах бараагаа хараарай. Брэнд бүрийн албан ёсны вэб сайт руу эндээс орж болно.</p>
+    <div class="brands" id="blist"></div>
+    <div id="bview" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap about">
+    <div>
+      <h2>Бидний тухай</h2>
+      <p class="lead">Every Motors нь автомашины амортизатор, явах эд анги болон Moty's брэндийн тос тосолгооны материалыг нийлүүлдэг компани. Бид Японы Kazama Auto, BRIDE, RS★R, Солонгосын KIC үйлдвэрүүдтэй албан ёсны эрхтэйгээр хамтран ажилладаг бөгөөд өөрийн <b>RUNS</b> брэндийн амортизатор, пүршийг санал болгодог. Мөн жолооч нарт зөв сонголт хийхэд нь тусалдаг. Бид бараагаа зарахаас гадна машиныг чинь урт насжуулах зөвлөгөөг үнэ төлбөргүй өгдөг.</p>
+      <div class="cta"><a class="btn red" href="#contact">Бидэнтэй холбогдох</a></div>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><i><svg viewBox="0 0 34 34"><rect x="13" y="2" width="8" height="30" rx="2" fill="var(--red)"/><path d="M8 9h18M8 15h18M8 21h18" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg></i><h3>Амортизатор</h3><p>Суудлын болон жийп машины урд, хойд амортизатор, дэр, пүрш.</p></div>
+      <div class="pillar"><i><svg viewBox="0 0 34 34"><path d="M10 8h14l3 6v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V14z" fill="var(--red)"/><rect x="13" y="3" width="8" height="5" rx="1" fill="var(--ink)"/><rect x="10" y="17" width="14" height="8" rx="1" fill="#fff"/></svg></i><h3>Moty's тос</h3><p>Хөдөлгүүр, хурдны хайрцаг, гидравликийн тос тосолгоо.</p></div>
+      <div class="pillar"><i><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M17 9v9l6 4" stroke="var(--red)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg></i><h3>Зөвлөгөө</h3><p>Машиндаа тохирох бараа, солих хугацааг мэргэжилтнээс асуугаарай.</p></div>
+      <div class="pillar"><i><svg viewBox="0 0 34 34"><path d="M4 12l13-8 13 8v4H4z" fill="var(--red)"/><path d="M7 18v10M14 18v10M20 18v10M27 18v10M3 30h28" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg></i><h3>Байгууллагад</h3><p>Такси парк, флот, засварын төвүүдэд бөөний нийлүүлэлт.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band shelf" id="catalog">
+  <div class="wrap">
+    <div class="cat-head">
+      <div><h2>Бүтээгдэхүүн ба үнэ</h2><p class="lead">Ангиллаар шүүх эсвэл машиныхаа загвараар хайгаарай.</p></div>
+    </div>
+    <div class="tools" role="group" aria-label="Ангилал">
+      <button class="tab" data-c="all" aria-pressed="true">Бүгд</button>
+      <button class="tab" data-c="shock" aria-pressed="false">Амортизатор</button>
+      <button class="tab" data-c="oil" aria-pressed="false">Moty's тос</button>
+      <button class="tab" data-c="seat" aria-pressed="false">Суудал</button>
+      <button class="tab" data-c="susp" aria-pressed="false">Пүрш, тюнинг</button>
+      <button class="tab" data-c="carbon" aria-pressed="false">Carbon</button>
+      <button class="tab" data-c="new" aria-pressed="false">Шинэ бараа</button>
+      <button class="tab" data-c="merch" aria-pressed="false">Merch</button>
+      <select class="sel" id="av" aria-label="Бэлэн эсэх"><option value="all">Бүгд</option><option value="in">Бэлэн байгаа</option><option value="ord">Захиалгаар</option></select>
+      <input class="search" id="q" type="search" placeholder="Жишээ нь: Prius, BRIDE, 5W-30" aria-label="Бүтээгдэхүүн хайх">
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Бүтээгдэхүүний нэр, үнэ одоогоор жишээ. Бодит жагсаалт, үнээ өгвөл солино. Үнэ НӨАТ орсон, ширхэгээр.</p>
+  </div>
+</section>
+
+<section class="band" id="advice">
+  <div class="wrap">
+    <h2>Зөвлөгөө</h2>
+    <p class="lead">Жолооч нарын хамгийн их асуудаг асуултууд. Тодорхой машинд тохирох хариулт хэрэгтэй бол бидэн рүү залгаарай.</p>
+    <div class="advice" id="adviceList">
+      <details open><summary><em>01</em>Амортизатор муудсаны шинж тэмдэг</summary><div class="tx">Дараах шинж илэрвэл шалгуулах цаг болсон:<ul><li>Овойлт давсны дараа машин хэд дахин савлана</li><li>Тоормослоход урд хэсэг огцом доош шумбана</li><li>Эргэлт дээр их хазайж, тогтворгүй болно</li><li>Дугуй толбо толбоор жигд бус элэгдэнэ</li><li>Амортизаторын гадна тос гоожсон ул мөр харагдана</li></ul></div></details>
+      <details><summary><em>02</em>Хөдөлгүүрийн тосоо хэдэн км-т солих вэ?</summary><div class="tx">Үйлдвэрлэгчийн зааврыг баримтална. Гэхдээ тоостой зам, хүйтэн өвөл, хотын түгжрэл нь «хүнд нөхцөл»-д тооцогддог тул ихэнх машинд заасан хугацаанаас нь эрт солихыг зөвлөдөг. Тосны шүүрийг тос солих бүрт хамт солиорой.</div></details>
+      <details><summary><em>03</em>Өвөл ямар зуурамтгай тос сонгох вэ?</summary><div class="tx">0W-20, 5W-30 гэх мэт тэмдэглэгээний эхний тоо (W-ийн өмнөх) бага байх тусам тос хүйтэнд илүү шингэн байж, хөдөлгүүр асахад хурдан тосолно. Машиныхаа гарын авлагад заасан зуурамтгайн дотроос хүйтний эсэргүүцэл сайтайг нь сонгоорой.</div></details>
+      <details><summary><em>04</em>Амортизаторыг яагаад хосоор нь солих вэ?</summary><div class="tx">Нэг тэнхлэгийн зүүн, баруун амортизатор ижил ажиллахгүй бол машин тоормослох, эргэхэд нэг тийшээ татаж, дугуй жигд бус элэгдэнэ. Тиймээс урд эсвэл хойд талын хоёрыг хамт солих нь зөв.</div></details>
+    </div>
+  </div>
+</section>
+
+<section class="band shelf" id="projects">
+  <div class="wrap">
+    <h2>Төслүүд</h2>
+    <p class="lead">Байгууллага, флотод зориулсан үйлчилгээний чиглэлүүд.</p>
+    <div class="proj">
+      <div class="pj"><h3>Флотын явах эд анги</h3><p>Такси парк, түрээсийн компанийн машинуудын амортизаторыг төлөвлөгөөтэйгээр шалгаж, бөөний үнээр нийлүүлнэ.</p><ul><li>Машин тус бүрийн бүртгэл</li><li>Солих хуваарь</li></ul></div>
+      <div class="pj"><h3>Тос тосолгооны гэрээт нийлүүлэлт</h3><p>Засварын төв, ложистикийн компанид Moty's тосыг тогтмол хугацаанд нийлүүлнэ.</p><ul><li>Сар бүрийн захиалга</li><li>Тогтмол үнэ</li></ul></div>
+      <div class="pj"><h3>Сургалт, зөвлөгөө</h3><p>Механикч, жолооч нарт амортизатор болон тосны зөв сонголтын талаар танилцуулга хийнэ.</p><ul><li>Танхимын болон газар дээрх</li><li>Брэндийн мэдээлэл</li></ul></div>
+    </div>
+    <p class="note">Хэрэгжүүлсэн бодит төслүүдээ (зураг, тайлбартай) өгвөл энд нэмнэ.</p>
+  </div>
+</section>
+
+<section class="band dark" id="partners">
+  <div class="wrap two">
+    <div>
+      <h2>Хамтран ажиллагч үйлдвэрүүд</h2>
+      <p class="lead">Бид Япон, Солонгосын дараах үйлдвэрүүдтэй албан ёсны эрхтэйгээр хамтран ажилладаг. Тиймээс бараа маань үйлдвэрээс шууд, жинхэнэ нь ирдэг.</p>
+      <div class="plist">
+        <a href="#brand-kazama" style="text-decoration:none"><div><b>Kazama Auto</b><small>Япон · Дрифт, явах эд анги</small></div></a>
+        <a href="#brand-bride" style="text-decoration:none"><div><b>BRIDE</b><small>Япон · Спорт суудал</small></div></a>
+        <a href="#brand-rsr" style="text-decoration:none"><div><b>RS★R</b><small>Япон · Пүрш, амортизатор</small></div></a>
+        <a href="#brand-kic" style="text-decoration:none"><div><b>KIC</b><small>Солонгос · Амортизатор</small></div></a>
+      </div>
+      <p class="note" style="color:#aab0b6">Үйлдвэр бүрийн логог ашиглах зөвшөөрөлтэй бол логог нь явуулаарай, энд байрлуулна.</p>
+    </div>
+    <div id="certs">
+      <h2>Албан ёсны баталгаа</h2>
+      <p class="lead">Kazama Auto, BRIDE, RSR, KIC үйлдвэрүүдийн албан ёсны эрхтэй хамтрагч. Гэрчилгээнүүдээ эндээс харна уу.</p>
+      <div class="certs">
+        <div class="cert"><b>Kazama Auto</b><small>Албан ёсны эрхийн гэрчилгээ · Япон</small><span class="seal">JP</span></div>
+        <div class="cert"><b>BRIDE</b><small>Албан ёсны эрхийн гэрчилгээ · Япон</small><span class="seal">JP</span></div>
+        <div class="cert"><b>RSR</b><small>Албан ёсны эрхийн гэрчилгээ · Япон</small><span class="seal">JP</span></div>
+        <div class="cert"><b>KIC</b><small>Албан ёсны эрхийн гэрчилгээ · Солонгос</small><span class="seal">KR</span></div>
+        <div class="cert"><b>Moty's</b><small>Тосны чанарын баталгаа · Япон</small><span class="seal">JP</span></div>
+        <div class="cert"><b>Улсын бүртгэл</b><small>Хуулийн этгээдийн гэрчилгээ</small><span class="seal">MN</span></div>
+      </div>
+      <p class="note" style="color:#aab0b6">Гэрчилгээнүүдийн зургийг илгээвэл эдгээр хүрээнд байрлуулна.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap contact">
+    <div>
+      <h2>Холбоо барих</h2>
+      <p class="lead">Машиныхаа загвар, оныг хэлээд залгавал тохирох барааг нь шууд хэлж өгнө.</p>
+      <div class="info" style="margin-top:22px">
+        <div><span>Хаяг</span><b id="cAddr">Улаанбаатар хот</b></div>
+        <div><span>Ажлын цаг</span><b id="cHours">Даваа–Бямба 09:00–19:00</b></div>
+        <div><span>Утас</span><b id="cPhone">7700-0000</b></div>
+        <div><span>И-мэйл</span><b id="cEmail">info@everymotors.mn</b></div>
+        <div><span>Facebook</span><b id="cFb">Every Motors</b></div>
+      </div>
+      <p class="note" id="cNote">Хаяг, утас, цагийн хуваарь одоогоор жишээ.</p>
+    </div>
+    <div class="callbox">
+      <h3>Зөвлөгөө хэрэгтэй юу?</h3>
+      <p>Амортизатор, тосны сонголтоор мэргэжилтэн тань үнэгүй зөвлөнө.</p>
+      <a class="num" id="cCall" href="tel:77000000">7700-0000</a>
+      <a class="btn" href="#catalog">Үнийн мэдээлэл харах</a>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap"><span>© 2026 Every Motors · everymotors.mn</span><span>Амортизатор · Moty's тос · Зөвлөгөө</span></div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="mbox">
+    <div class="mtop"><h3 id="mt">Захиалга</h3><button class="x" id="mx" aria-label="Хаах">×</button></div>
+    <div class="sum" id="msum"></div>
+    <form class="f" id="mf" novalidate>
+      <div id="mcode" hidden><label for="o-code">Барааны нэр эсвэл код (брэндийн сайтаас)</label><input id="o-code" autocomplete="off"></div>
+      <label for="o-name">Нэр</label><input id="o-name" autocomplete="name">
+      <label for="o-phone">Утас</label><input id="o-phone" type="tel" inputmode="tel" autocomplete="tel">
+      <div class="row2"><div><label for="o-car">Машины загвар, он</label><input id="o-car" placeholder="Prius 30, 2012"></div><div><label for="o-qty">Тоо</label><input id="o-qty" type="number" min="1" value="1"></div></div>
+      <label for="o-note">Нэмэлт тайлбар</label><textarea id="o-note"></textarea>
+      <p class="err" id="merr"></p>
+      <button class="btn red" type="submit" id="msend" style="width:100%">Захиалга илгээх</button>
+    </form>
+    <div id="mok" hidden>
+      <p style="margin-top:14px; font-size:18px;"><b>✅ Захиалга тань хүлээн авагдлаа.</b></p>
+      <p style="margin-top:8px">Манай ажилтан тантай удахгүй утсаар холбогдож, үнэ, хугацааг баталгаажуулна. Яаралтай бол <b class="callNum">7700-0000</b> дугаарт залгаарай.</p>
+      <button class="btn red" type="button" style="width:100%;margin-top:14px" onclick="document.getElementById('mx').click()">Хаах</button>
+    </div>
+    <div id="mdone" hidden>
+      <p style="margin-top:14px">Захиалгыг одоогоор онлайнаар илгээж чадсангүй. Доорх мэдээллийг хуулаад Facebook хуудас руу илгээх эсвэл <b class="callNum">7700-0000</b> дугаарт залгаарай.</p>
+      <textarea class="out" id="mout" readonly></textarea>
+      <button class="btn red" id="mcopy" type="button" style="width:100%;margin-top:10px">Хуулах</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+let B={
+ kazama:{n:'Kazama Auto',c:'Япон',t:'Дрифт, явах эд анги',d:'Японы Сайтама мужид 1989 оноос хойш ажиллаж буй дрифт, тюнингийн мэргэжлийн газар. Японы өндөр гүйцэтгэлтэй машинд зориулсан явах эд анги, дүүжлүүрийн өөрийн брэндийн сэлбэг хийдэг.',u:''},
+ bride:{n:'BRIDE',c:'Япон',t:'Спорт суудал',d:'1981 онд байгуулагдсан Японы спорт суудлын үйлдвэр. Бүх суудлаа Японд гараар хийдэг, FIA-ийн зөвшөөрөлтэй загваруудтай. Суудлын суурь (rail) нь олон зуун машинд тохирдог.',u:'https://brideseats.com/en/'},
+ rsr:{n:'RS★R',c:'Япон',t:'Пүрш, амортизатор',d:'Осака хотод үүсгэн байгуулагдаж, 1980 оноос өөрийн үйлдвэртэй болсон. Намсгах пүрш (Ti2000, Down Sus), тохируулгатай амортизатор (Best-i) үйлдвэрлэдэг.',u:'https://www.rs-r.co.jp/'},
+ kic:{n:'KIC',c:'Солонгос',t:'Амортизатор',d:'Солонгосын Ансан хотод төвтэй, автомашины амортизатор болон тюнингийн сэлбэг үйлдвэрлэгч.',u:''},
+ runs:{n:'RUNS',c:'Монгол',t:'Амортизатор, пүрш',d:'Every Motors-ийн өөрийн брэнд. Монголын зам, уур амьсгалд тохируулсан амортизатор, пүрш.',u:''},
+ motys:{n:"Moty's",c:'Япон',t:'Тос тосолгоо',d:'Японы өндөр гүйцэтгэлийн хөдөлгүүр, хурдны хайрцгийн тос тосолгооны материал.',u:''}
+};
+let P=[
+ {b:'runs',c:'shock',n:'RUNS урд амортизатор',f:'Lexus RX 350, 450h',p:320000,u:'ширхэг',s:'in'},
+ {b:'kic',c:'shock',n:'Урд амортизатор',f:'Toyota Prius 30, 40',p:185000,u:'ширхэг',s:'in'},
+ {b:'kic',c:'shock',n:'Хойд амортизатор',f:'Toyota Prius 30, 40',p:145000,u:'ширхэг',s:'in'},
+ {b:'kic',c:'shock',n:'Урд амортизатор',f:'Toyota Land Cruiser 200',p:420000,u:'ширхэг',s:'ord',lt:'2–3 долоо хоног'},
+ {b:'kic',c:'shock',n:'Хойд амортизатор',f:'Lexus RX 350',p:260000,u:'ширхэг',s:'in'},
+ {b:'kic',c:'shock',n:'Амортизаторын дэр',f:'Toyota, Lexus олон загвар',p:65000,u:'ширхэг',s:'in'},
+ {b:'motys',c:'oil',n:"Moty's 0W-20",f:'Хөдөлгүүрийн тос, хайбрид',p:145000,u:'4 л',s:'in'},
+ {b:'motys',c:'oil',n:"Moty's 5W-30",f:'Хөдөлгүүрийн тос',p:155000,u:'4 л',s:'in'},
+ {b:'motys',c:'oil',n:"Moty's 10W-40",f:'Хөдөлгүүрийн тос',p:150000,u:'4 л',s:'in'},
+ {b:'motys',c:'oil',n:"Moty's ATF",f:'Автомат хурдны хайрцгийн тос',p:48000,u:'1 л',s:'in'},
+ {b:'rsr',c:'susp',n:'Ti2000 Down намсгах пүрш',f:'Toyota Prius 30',p:950000,u:'иж бүрдэл',s:'in'},
+ {b:'rsr',c:'susp',n:'Best-i тохируулгатай амортизатор',f:'Toyota Prius 30',p:3900000,u:'иж бүрдэл',s:'ord',lt:'4–6 долоо хоног',nw:1},
+ {b:'bride',c:'seat',n:'ZETA IV бүтэн бакет суудал',f:'FIA зөвшөөрөлтэй',p:4800000,u:'ширхэг',s:'ord',lt:'4–6 долоо хоног',nw:1},
+ {b:'bride',c:'seat',n:'STRADIA III налдаг суудал',f:'Өдөр тутмын болон спорт',p:5200000,u:'ширхэг',s:'ord',lt:'4–6 долоо хоног'},
+ {b:'bride',c:'seat',n:'Суудлын суурь (rail)',f:'Toyota GR86 / Subaru BRZ',p:650000,u:'ширхэг',s:'in'},
+ {b:'kazama',c:'susp',n:'Хойд дээд гар, тохируулгатай',f:'Nissan Silvia S14, S15',p:1200000,u:'хос',s:'ord',lt:'3–5 долоо хоног',nw:1},
+ {b:'kazama',c:'susp',n:'Toe тохируулгын гар',f:'Nissan Silvia S14, S15',p:950000,u:'хос',s:'ord',lt:'3–5 долоо хоног'},
+ {b:'em',c:'merch',n:'Every Motors малгай',f:'Хар, улаан хатгамал',p:45000,u:'ширхэг',s:'in',nw:1},
+ {b:'em',c:'merch',n:'Every Motors футболк',f:'S–XXL',p:55000,u:'ширхэг',s:'in'},
+ {b:'em',c:'merch',n:'Түлхүүрийн оосор',f:'Улаан',p:15000,u:'ширхэг',s:'in'}
+];
+P.forEach((x,i)=>x.id=i);
+const K={shock:'Амортизатор',oil:"Moty's тос",seat:'Суудал',susp:'Пүрш, тюнинг',carbon:'Carbon',merch:'Merch'};
+const bn=b=>B[b]?B[b].n:'Every Motors';
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>n.toLocaleString('en-US').replace(/,/g,' ')+'₮';
+const coil=[24,34,44,54,64,74].map(y=>`<ellipse cx="30" cy="${y}" rx="17" ry="4" fill="none" stroke="#d71920" stroke-width="4"/>`).join('');
+const ic={
+ shock:'<svg viewBox="0 0 60 120"><rect x="24" y="2" width="12" height="16" rx="3" fill="#5a6068"/><rect x="27" y="16" width="6" height="40" fill="#c9ced3"/><rect x="18" y="52" width="24" height="56" rx="5" fill="#2b3036"/><rect x="21" y="56" width="4" height="48" rx="2" fill="#ffffff33"/>'+coil+'<circle cx="30" cy="112" r="6" fill="none" stroke="#5a6068" stroke-width="4"/></svg>',
+ susp:'<svg viewBox="0 0 60 120"><rect x="22" y="6" width="16" height="10" rx="3" fill="#5a6068"/>'+[22,36,50,64,78,92].map(y=>`<ellipse cx="30" cy="${y}" rx="20" ry="5" fill="none" stroke="#d71920" stroke-width="5"/>`).join('')+'<rect x="22" y="100" width="16" height="10" rx="3" fill="#5a6068"/></svg>',
+ oil:'<svg viewBox="0 0 70 110"><rect x="26" y="2" width="18" height="12" rx="2" fill="#16181b"/><path d="M14 18h42l8 14v70a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V32z" fill="#d71920"/><path d="M14 18h12L18 32H6z" fill="#ffffff2a"/><rect x="12" y="44" width="46" height="40" rx="3" fill="#fff"/><rect x="18" y="52" width="34" height="7" fill="#16181b"/><rect x="18" y="64" width="22" height="5" fill="#d71920"/></svg>',
+ seat:'<svg viewBox="0 0 90 120"><path d="M22 8c8-6 38-6 46 0l4 58c0 6-4 10-10 10H28c-6 0-10-4-10-10z" fill="#16181b"/><path d="M32 14h26l2 50H30z" fill="#d71920"/><rect x="38" y="22" width="14" height="8" rx="3" fill="#16181b"/><path d="M14 74h62c6 0 8 8 4 12l-8 14H18l-8-14c-4-4-2-12 4-12z" fill="#2b3036"/><rect x="20" y="104" width="50" height="6" rx="2" fill="#9aa1a8"/></svg>',
+ merch:'<svg viewBox="0 0 110 90"><path d="M20 56c0-26 16-42 36-42s34 16 34 42z" fill="#16181b"/><path d="M14 56h88c4 0 6 6 2 8l-10 4H14c-6 0-6-12 0-12z" fill="#2b3036"/><rect x="40" y="32" width="32" height="10" rx="2" fill="#d71920"/></svg>'
+};
+const safeImg=u=>/^https:\/\/firebasestorage\.googleapis\.com\//.test(u||'')?u:'';
+const card=x=>`<article class="card"><div class="ph">${x.nw?'<span class="tag">Шинэ</span>':''}${safeImg(x.img)?`<img src="${esc(x.img)}" alt="" loading="lazy" style="max-height:130px;max-width:90%;object-fit:contain">`:(ic[x.c]||ic.shock)}</div><div class="bd"><span class="k">${esc(bn(x.b))} · ${esc(K[x.c])}</span><h3>${esc(x.n)}</h3><span class="fit">${esc(x.f)}</span>${x.s==='in'?'<span class="stock in">Бэлэн байгаа</span>':`<span class="stock ord">Захиалгаар · ${esc(x.lt||'')}</span>`}<div class="price"><b>${fmt(x.p)}</b><span>${esc(x.u)}</span></div><button class="act ${x.s==='in'?'':'ord'}" data-o="${x.id}">${x.s==='in'?'Захиалах':'Урьдчилан захиалах'}</button></div></article>`;
+let cur='all';
+const grid=document.getElementById('grid'),q=document.getElementById('q'),av=document.getElementById('av');
+const render=()=>{
+ const t=q.value.trim().toLowerCase(),a=av.value;
+ const L=P.filter(x=>(cur==='all'||x.c===cur||(cur==='new'&&x.nw))&&(a==='all'||x.s===a)&&(!t||(x.n+' '+x.f+' '+bn(x.b)).toLowerCase().includes(t)));
+ grid.innerHTML=L.length?L.map(card).join(''):'<p class="empty">Ийм бараа олдсонгүй. Өөр үгээр хайх эсвэл бидэн рүү залгаарай.</p>';
+};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.c;document.querySelectorAll('.tab').forEach(o=>o.setAttribute('aria-pressed',o===b));render()}));
+q.addEventListener('input',render);av.addEventListener('change',render);
+render();
+
+/* brands */
+const blist=document.getElementById('blist'),bview=document.getElementById('bview');
+const renderBrands=()=>blist.innerHTML=Object.keys(B).sort((a,b)=>(B[a].o||0)-(B[b].o||0)).map(k=>{const n=P.filter(x=>x.b===k),i=n.filter(x=>x.s==='in').length;return `<a class="brand" href="#brand-${k}" data-b="${k}"><div><b>${esc(B[k].n)}</b><small>${esc(B[k].c)} · ${esc(B[k].t)}</small></div><span>${i} бэлэн · ${n.length-i} захиалгаар</span></a>`}).join('');
+renderBrands();
+const showBrand=()=>{
+ const m=location.hash.match(/^#brand-([a-z]+)$/),k=m&&B[m[1]]?m[1]:null;
+ blist.querySelectorAll('.brand').forEach(a=>a.setAttribute('aria-current',a.dataset.b===k));
+ if(!k){bview.classList.remove('on');bview.innerHTML='';return}
+ const br=B[k],L=P.filter(x=>x.b===k),I=L.filter(x=>x.s==='in'),O=L.filter(x=>x.s!=='in');
+ const ask=`<div class="ask"><h3>Энд байхгүй бараа уу?</h3><p>Брэндийн албан ёсны сайтаас сонгоод нэр эсвэл кодыг нь бидэнд өгвөл үйлдвэрээс нь захиалж өгнө.</p><button class="act ord" data-ask="${k}">Захиалгын хүсэлт</button></div>`;
+ bview.innerHTML=`<div class="bhead"><div><h3>${esc(br.n)}</h3><p>${esc(br.c)} · ${esc(br.t)}. ${esc(br.d)}</p></div><div class="blinks">${br.u?`<a class="btn red" href="${esc(br.u)}" target="_blank" rel="noopener">Албан ёсны вэб сайт ↗</a>`:'<span class="muted">Албан ёсны сайтын холбоосыг удахгүй нэмнэ</span>'}<a class="btn line" href="#brands">Бүх брэнд</a></div></div>
+ <div class="gh"><h4>Бэлэн байгаа</h4><small>${I.length} бараа, шууд авах боломжтой</small></div>
+ <div class="grid tight">${I.length?I.map(card).join(''):'<p class="empty" style="padding:20px">Одоогоор бэлэн бараа алга. Захиалгаар авах боломжтой.</p>'}</div>
+ <div class="gh"><h4>Захиалгаар авах</h4><small>Үйлдвэрээс захиалж оруулна</small></div>
+ <div class="grid tight">${O.map(card).join('')}${ask}</div>`;
+ bview.classList.add('on');
+};
+window.addEventListener('hashchange',()=>{showBrand();if(location.hash.startsWith('#brand-'))document.getElementById('brands').scrollIntoView()});
+showBrand();
+if(location.hash.startsWith('#brand-'))document.getElementById('brands').scrollIntoView();
+
+/* order modal */
+const md=document.getElementById('modal'),mf=document.getElementById('mf'),mdone=document.getElementById('mdone'),msum=document.getElementById('msum'),mcode=document.getElementById('mcode'),merr=document.getElementById('merr'),mout=document.getElementById('mout');
+let item=null,askB=null,last=null;
+const open=(x,b)=>{item=x;askB=b;last=document.activeElement;mf.hidden=false;mdone.hidden=true;document.getElementById('mok').hidden=true;merr.textContent='';mcode.hidden=!b;
+ document.getElementById('mt').textContent=b?'Захиалгын хүсэлт':(x.s==='in'?'Захиалах':'Урьдчилан захиалах');
+ msum.innerHTML=b?`<b>${esc(B[b].n)}</b><br>Үйлдвэрээс захиалж оруулна. Үнэ, хугацааг бид тантай холбогдож хэлнэ.`:`<b>${esc(bn(x.b))}</b> · ${esc(x.n)}<br>${esc(x.f)}<br><b>${fmt(x.p)}</b> / ${esc(x.u)} · ${x.s==='in'?'Бэлэн байгаа':'Захиалгаар, '+esc(x.lt||'')}`;
+ md.classList.add('on');document.getElementById(b?'o-code':'o-name').focus()};
+const close=()=>{md.classList.remove('on');if(last)last.focus()};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-o]'),a=e.target.closest('[data-ask]');if(o)open(P[+o.dataset.o],null);else if(a)open(null,a.dataset.ask)});
+document.getElementById('mx').addEventListener('click',close);
+md.addEventListener('click',e=>{if(e.target===md)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&md.classList.contains('on'))close()});
+mf.addEventListener('submit',async e=>{e.preventDefault();
+ const v=id=>document.getElementById(id).value.trim();
+ const name=v('o-name'),ph=v('o-phone').replace(/\D/g,''),code=v('o-code'),qty=Math.min(99,Math.max(1,parseInt(v('o-qty'))||1));
+ if(askB&&!code){merr.textContent='Барааны нэр эсвэл кодыг бичнэ үү.';return}
+ if(!name){merr.textContent='Нэрээ бичнэ үү.';return}
+ if(ph.length!==8){merr.textContent='Утасны дугаараа зөв бичнэ үү (8 оронтой).';return}
+ const order={type:askB?'request':(item.s==='in'?'order':'preorder'),productId:askB?'':String(item.docId||''),productName:(askB?code:item.n+(item.f?' ('+item.f+')':'')).slice(0,120),
+  brand:askB?B[askB].n:bn(item.b),price:askB?0:Number(item.p)||0,qty,name:name.slice(0,60),phone:ph,car:v('o-car').slice(0,80),note:v('o-note').slice(0,500),status:'new'};
+ const btn=document.getElementById('msend');btn.disabled=true;btn.textContent='Илгээж байна...';
+ try{
+  if(!DB)throw new Error('offline');
+  await DB.collection('webOrders').add({...order,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  mf.hidden=true;document.getElementById('mok').hidden=false;
+ }catch(err){
+  const lines=['Every Motors — '+(askB?'захиалгын хүсэлт':(item.s==='in'?'захиалга':'урьдчилсан захиалга')),'Брэнд: '+order.brand,'Бараа: '+order.productName,
+   askB?'':'Үнэ: '+fmt(item.p)+' / '+item.u+(qty>1?' · нийт '+fmt(item.p*qty):''),'Тоо: '+qty,'Нэр: '+name,'Утас: '+ph,order.car?'Машин: '+order.car:'',order.note?'Тайлбар: '+order.note:''].filter(Boolean);
+  mout.value=lines.join('\n');mf.hidden=true;mdone.hidden=false;
+ }finally{btn.disabled=false;btn.textContent='Захиалга илгээх'}
+});
+document.getElementById('mcopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(mout.value);b.textContent='Хуулагдлаа'}catch(_){mout.select();b.textContent='Сонгоод хуулна уу'}setTimeout(()=>b.textContent='Хуулах',2000)});
+
+/* Firebase-ээс өгөгдөл унших (кассын системийн админ «Вэб сайт» хэсгээс удирдана) */
+let DB=null;
+try{ if(window.firebase){ firebase.initializeApp({apiKey:"AIzaSyAmXOVgAXPqwCjlJ1YKNu0RwV_XH1iNEJs",authDomain:"moty-s-mongolia.firebaseapp.com",projectId:"moty-s-mongolia",storageBucket:"moty-s-mongolia.firebasestorage.app",messagingSenderId:"737644728583",appId:"1:737644728583:web:15b20a7c208db1856a75a2"}); DB=firebase.firestore(); } }catch(e){DB=null}
+const renderTabs=()=>document.querySelectorAll('.tab').forEach(t=>{const c=t.dataset.c;t.hidden=!(c==='all'||(c==='new'?P.some(x=>x.nw):P.some(x=>x.c===c)))});
+const setT=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.textContent=v};
+const applyContact=c=>{
+ setT('cAddr',c.address);setT('cHours',c.hours);setT('cPhone',c.phones);setT('cEmail',c.email);setT('cFb',c.facebook);
+ const main=String(c.phones||'').split(/[,;\/]/)[0].trim();
+ if(main){const call=document.getElementById('cCall');call.textContent=main;call.href='tel:'+main.replace(/[^\d+]/g,'');document.querySelectorAll('.callNum').forEach(x=>x.textContent=main)}
+ const n=document.getElementById('cNote');if(n)n.hidden=true;
+};
+const renderPosts=list=>{
+ document.getElementById('adviceList').innerHTML=list.map((x,i)=>`<details${i?'':' open'}><summary><em>${String(i+1).padStart(2,'0')}</em>${esc(x.title)}</summary><div class="tx">${esc(x.body).replace(/\n/g,'<br>')}</div></details>`).join('');
+};
+(async()=>{
+ renderTabs();
+ if(!DB)return;
+ try{
+  const [bs,ps,po,ct]=await Promise.all([DB.collection('webBrands').get(),DB.collection('webProducts').get(),DB.collection('webPosts').get(),DB.collection('webSettings').doc('contact').get()]);
+  if(!bs.empty){const nb={};bs.forEach(d=>{const x=d.data();if(x.active===false)return;nb[String(x.key||d.id).toLowerCase().replace(/[^a-z0-9]/g,'')]={n:x.name||'',c:x.country||'',t:x.type||'',d:x.desc||'',u:/^https?:\/\//.test(x.url||'')?x.url:'',o:Number(x.order)||0}});B=nb}
+  if(!ps.empty){const np=[];ps.forEach(d=>{const x=d.data();if(x.active===false)return;np.push({docId:d.id,b:String(x.brand||'em'),c:K[x.category]?x.category:'shock',n:x.name||'',f:x.fits||'',p:Number(x.price)||0,u:x.unit||'ширхэг',s:x.status==='order'?'ord':'in',lt:x.leadTime||'',nw:!!x.isNew,img:x.imageUrl||'',o:Number(x.order)||0})});np.sort((a,b)=>a.o-b.o||a.n.localeCompare(b.n));np.forEach((x,i)=>x.id=i);P=np}
+  if(!po.empty){const list=[];po.forEach(d=>{const x=d.data();if(x.active!==false&&x.title)list.push({title:x.title,body:x.body||'',o:Number(x.order)||0})});list.sort((a,b)=>a.o-b.o);if(list.length)renderPosts(list)}
+  if(ct.exists)applyContact(ct.data());
+  renderTabs();render();renderBrands();showBrand();
+ }catch(e){console.warn('Өгөгдөл уншиж чадсангүй, жишээ мэдээлэл харуулж байна',e)}
+})();
+
+/* hero scene */
+const s=document.getElementById('scene');
+let coils='';for(let i=0;i<9;i++){const x=250+i*52;coils+=`<path d="M${x} 132 C ${x+30} 132, ${x+40} 288, ${x+14} 288" fill="none" stroke="#8f1015" stroke-width="20" stroke-linecap="round"/><path d="M${x} 132 C ${x+30} 132, ${x+40} 288, ${x+14} 288" fill="none" stroke="#d71920" stroke-width="14" stroke-linecap="round"/><path d="M${x+6} 140 C ${x+28} 142, ${x+34} 200, ${x+30} 230" fill="none" stroke="#ff8a8e" stroke-width="3" stroke-linecap="round" opacity=".8"/>`}
+let floor='';for(let i=0;i<14;i++)floor+=`<rect x="${i*90-20}" y="372" width="60" height="6" fill="#2b3036"/>`;
+s.innerHTML=`<defs>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f6"/><stop offset=".45" stop-color="#9aa1a8"/><stop offset="1" stop-color="#4a5057"/></linearGradient>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5057"/><stop offset=".35" stop-color="#2b3036"/><stop offset="1" stop-color="#0d0f11"/></linearGradient>
+<linearGradient id="bot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b41"/><stop offset=".6" stop-color="#d71920"/><stop offset="1" stop-color="#8f1015"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d71920" stop-opacity=".28"/><stop offset="1" stop-color="#d71920" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="560" cy="250" rx="560" ry="200" fill="url(#glow)"/>
+<rect x="0" y="360" width="1200" height="60" fill="#1c1f23"/>${floor}
+<ellipse cx="520" cy="362" rx="440" ry="16" fill="#000" opacity=".45"/>
+<ellipse cx="1000" cy="362" rx="110" ry="12" fill="#000" opacity=".45"/>
+<g id="spring" style="animation:bob 4s ease-in-out infinite">
+<rect x="80" y="190" width="110" height="40" rx="10" fill="url(#steel)"/>
+<circle cx="100" cy="210" r="34" fill="none" stroke="url(#steel)" stroke-width="16"/>
+<rect x="180" y="198" width="480" height="24" rx="6" fill="url(#steel)"/>
+<rect x="200" y="120" width="34" height="180" rx="8" fill="url(#steel)"/>
+<rect x="560" y="150" width="360" height="120" rx="22" fill="url(#body)"/>
+<rect x="580" y="160" width="320" height="16" rx="8" fill="#ffffff22"/>
+<rect x="700" y="270" width="180" height="0" />
+${coils}
+<rect x="700" y="124" width="34" height="172" rx="8" fill="url(#steel)"/>
+<rect x="920" y="186" width="70" height="48" rx="10" fill="#2b3036"/>
+<circle cx="990" cy="210" r="34" fill="none" stroke="#4a5057" stroke-width="16"/>
+</g>
+<g transform="translate(940 120)">
+<rect x="38" y="0" width="46" height="30" rx="5" fill="#0d0f11"/>
+<path d="M20 34h82l26 40v150a12 12 0 0 1-12 12H14a12 12 0 0 1-12-12V74z" fill="url(#bot)"/>
+<path d="M20 34h30L28 74H2z" fill="#ffffff30"/>
+<rect x="14" y="98" width="100" height="92" rx="6" fill="#fff"/>
+<rect x="26" y="112" width="76" height="16" fill="#16181b"/>
+<text x="64" y="160" text-anchor="middle" font-family="Roboto Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="26" fill="#d71920">5W-30</text>
+<rect x="26" y="172" width="50" height="6" fill="#9aa1a8"/>
+</g>`;
+}
+</script>
+</body>
+</html>
